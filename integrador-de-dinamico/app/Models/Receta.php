@@ -10,10 +10,9 @@ class Receta extends Model
     Protected $table = 'recetas';
     
     protected $fillable = [
-        'fecha',
-        'medicamento',
+        'medicamento_id',
         'paciente',
-        'doctor',
+        'medico',
         "fecha_emision",
         "dosis",
         "indicaciones"
