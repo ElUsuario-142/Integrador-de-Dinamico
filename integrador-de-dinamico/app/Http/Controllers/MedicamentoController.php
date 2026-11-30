@@ -3,62 +3,79 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Medicamento;
+use App\Http\Requests\MedicamentoRequest;
 
 class MedicamentoController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource. Listar Medicamentos 
      */
     public function index()
     {
-        //
+          $medicamentos = Medicamento::paginate(10);
+            return view('medicamentos.index', compact('medicamentos'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new resource.  Mostrar formulario de creación
      */
     public function create()
     {
-        //
+          return view('medicamentos.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(MedicamentoRequest $request)
     {
-        //
+       Medicamento::create($request->validated());
+
+        return redirect()->route('medicamentos.index')
+            ->with('success', 'Medicamento creado correctamente.');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+     public function show(Medicamento $medicamento)
     {
-        //
-    }
+          return view('medicamentos.show', compact('medicamento'));
 
+    }
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
-    {
+    public function edit(Medicamento $medicamento)
+    {   
+          return view('medicamentos.edit', compact('medicamento'));
         //
     }
-
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update( MedicamentoRequest $request, Medicamento $medicamento)
     {
-        //
+         $medicamento->update($request->validated());
+
+        return redirect()->route('medicamentos.index')
+            ->with('success', 'Medicamento actualizado correctamente');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Medicamento $medicamento)
     {
-        //
+        if ($medicamento->recetas()->exists()) {
+            return redirect()->route('medicamentos.index')
+                ->with('error', 'No se puede eliminar un medicamento con recetas asociadas.');
+        }
+
+        $medicamento->delete();
+
+        return redirect()->route('medicamentos.index')
+            ->with('success', 'Medicamento eliminado correctamente');
     }
 }
