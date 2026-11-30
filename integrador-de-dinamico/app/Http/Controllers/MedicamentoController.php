@@ -11,11 +11,45 @@ class MedicamentoController extends Controller
     /**
      * Display a listing of the resource. Listar Medicamentos 
      */
-    public function index()
+    public function index(Request $request)
     {
-          $medicamentos = Medicamento::paginate(10);
-            return view('medicamentos.index', compact('medicamentos'));
-    }
+        $buscar = $request->input('buscar');
+        $orden = $request->input('orden', 'nombre');
+        $direccion = $request->input('direccion', 'asc');
+
+        $columnasPermitidas = [
+            'id',
+            'nombre',
+            'laboratorio',
+            'precio',
+            'stock',
+            'vencimiento',
+        ];
+
+        if (!in_array($orden, $columnasPermitidas)) {
+            $orden = 'nombre';
+        }
+
+        if (!in_array($direccion, ['asc', 'desc'])) {
+            $direccion = 'asc';
+        }
+
+        $query = Medicamento::query();
+
+        if ($buscar) {
+            $query->where(function ($consulta) use ($buscar) {
+                $consulta->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('laboratorio', 'like', "%{$buscar}%");
+            });
+        }
+
+        $medicamentos = $query
+            ->orderBy($orden, $direccion)
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('medicamentos.index', compact('medicamentos'));
+        }
 
     /**
      * Show the form for creating a new resource.  Mostrar formulario de creación

@@ -12,10 +12,48 @@ class RecetaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $recetas = Receta::with('medicamento')->paginate(10);
+            $buscar = $request->input('buscar');
+            $orden = $request->input('orden', 'fecha_emision');
+            $direccion = $request->input('direccion', 'desc');
+
+            $columnasPermitidas = [
+                'id',
+                'paciente',
+                'medico',
+                'fecha_emision',
+            ];
+
+            if (!in_array($orden, $columnasPermitidas)) {
+                $orden = 'fecha_emision';
+            }
+
+            if (!in_array($direccion, ['asc', 'desc'])) {
+                $direccion = 'desc';
+            }
+
+            $query = Receta::with('medicamento');
+
+            if ($buscar) {
+                $query->where(function ($consulta) use ($buscar) {
+
+                    $consulta->where('paciente', 'like', "%{$buscar}%")
+                        ->orWhere('medico', 'like', "%{$buscar}%")
+                        ->orWhereHas('medicamento', function ($medicamento) use ($buscar) {
+                            $medicamento->where('nombre', 'like', "%{$buscar}%");
+                        });
+
+                });
+            }
+
+            $recetas = $query
+                ->orderBy($orden, $direccion)
+                ->paginate(10)
+                ->withQueryString();
+
             return view('recetas.index', compact('recetas'));
+        
     }
 
     /**

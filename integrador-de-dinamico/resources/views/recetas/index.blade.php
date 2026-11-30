@@ -9,6 +9,78 @@
             Nueva receta
         </a>
     </div>
+    
+<form action="{{ route('recetas.index') }}"
+    method="GET" class="card shadow-sm mb-4">
+
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-4">
+                <label for="buscar" class="form-label">Buscar</label>
+
+                <input type="text" name="buscar" id="buscar"
+                    class="form-control"
+                    placeholder="Paciente, médico o medicamento"
+                    value="{{ request('buscar') }}">
+            </div>
+
+            <div class="col-md-3">
+                <label for="orden" class="form-label">Ordenar por</label>
+
+                <select name="orden" id="orden" class="form-select">
+
+                    <option value="fecha_emision" @selected(request('orden', 'fecha_emision') == 'fecha_emision')>
+                        Fecha de emisión
+                    </option>
+
+                    <option value="id" @selected(request('orden') == 'id')>
+                        ID
+                    </option>
+
+                    <option value="paciente" @selected(request('orden') == 'paciente')>
+                        Paciente
+                    </option>
+
+                    <option value="medico" @selected(request('orden') == 'medico')>
+                        Médico
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="direccion" class="form-label">Dirección</label>
+
+                <select name="direccion" id="direccion" class="form-select">
+
+                    <option value="asc" @selected(request('direccion', 'desc') == 'asc')>
+                        Ascendente
+                    </option>
+
+                    <option value="desc" @selected(request('direccion', 'desc') == 'desc')>
+                        Descendente
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Filtrar
+                </button>
+
+                <a href="{{ route('recetas.index') }}"
+                    class="btn btn-secondary">
+                    Limpiar
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</form>
+
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="table-responsive">
