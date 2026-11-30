@@ -11,9 +11,10 @@ class Medicamento extends Model
     protected $fillable = [
         'nombre',
         'descripcion',
+        'laboratorio',
         'precio',
-    'stock',
-        "vencimiento"
+        'stock',
+        'vencimiento'
     ];
 
 
